@@ -12,7 +12,7 @@ from scene_builder import build_kitchen_scene
 from unitree_interface import SimInterface
 
 
-def sim_loop(viewer=True):
+def sim_loop(viewer=True, fixed_base=False):
     """
     Run the MuJoCo H1-2 sim in the Robocasa kitchen. Publishes lowstate on
     DDS domain 1 and head RGBD + downward half-sphere lidar + TF on ROS 2.
@@ -20,7 +20,7 @@ def sim_loop(viewer=True):
     an X display); set viewer=False to run headless and visualize externally
     via RViz or Foxglove Studio.
     """
-    scene_path = build_kitchen_scene(layout_id=1, style_id=2)
+    scene_path = build_kitchen_scene(layout_id=1, style_id=2, fixed_base=fixed_base)
     mujoco_env = MujocoEnv(scene_path)
     mujoco_env.init_elastic_band("torso_link")
 
@@ -91,5 +91,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Run without the MuJoCo passive viewer (default: viewer on)",
     )
+    parser.add_argument(
+        "--fixed-base",
+        action="store_true",
+        help="Remove the floating-base joint so the robot stays upright for controller/slider smoke tests",
+    )
     args = parser.parse_args()
-    sim_loop(viewer=not args.headless)
+    sim_loop(viewer=not args.headless, fixed_base=args.fixed_base)

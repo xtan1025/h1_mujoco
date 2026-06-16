@@ -113,6 +113,7 @@ def build_kitchen_scene(
     robot_xml: str = "/home/code/CL_Assets/mujoco_assets/h1_2_magpie.xml",
     out_path: str = "/tmp/kitchen_scene.xml",
     fixture_seed: int = 0,
+    fixed_base: bool = False,
 ) -> str:
     """Construct a Robocasa kitchen with the H1-2 robot merged in.
 
@@ -199,6 +200,11 @@ def build_kitchen_scene(
     pelvis.set("pos", f"{spawn[0]} {spawn[1]} {spawn[2]}")
     yaw = spawn[3]
     pelvis.set("quat", f"{math.cos(yaw / 2.0)} 0 0 {math.sin(yaw / 2.0)}")
+    if fixed_base:
+        for child in list(pelvis):
+            if child.tag == "joint" and child.get("name") == "floating_base_joint":
+                pelvis.remove(child)
+                break
 
     # ManipulationTask wraps the arena and appends each fixture's get_obj()
     # into the task's worldbody — that's the step KitchenArena alone skips,
